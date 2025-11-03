@@ -15,10 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentContent = { type: 'text', data: '' };
     let currentColor = '#4a7eff';
-    let zoomLevel = 1;
     let isNoteCard = false;
 
-    // Farbe wählen
+    // Farbe
     colorBtns.forEach(btn => {
         btn.style.background = btn.dataset.color;
         btn.addEventListener('click', () => {
@@ -44,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isNoteCard = true;
                 currentContent = { type: 'text', data: popupText.value };
                 preview.innerHTML = `<div style="background:#fffde7;padding:16px;border-radius:12px;color:#333;">
-                    <strong>Notiz</strong><br>${popupText.value || 'Deine Notiz hier...'}</div>`;
+                    <strong>Notiz</strong><br>${popupText.value || 'Deine Notiz...'}</div>`;
             }
             if (tool === 'link') openLinkPrompt();
             if (tool === 'upload') fileInput.click();
@@ -53,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Link → Auto-Embed
+    // Link
     function openLinkPrompt(url = prompt('Link einfügen:')) {
         if (!url) return;
         let embedSrc = url;
@@ -68,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         preview.innerHTML = `<iframe src="${embedSrc}" style="width:100%;height:200px;border:none;"></iframe>`;
     }
 
-    // Bild-Upload
+    // Bild
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -99,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = createCard(popupText.value, x, y, currentContent, currentColor, isNoteCard);
         board.appendChild(card);
         makeDraggable(card);
+        makeResizable(card);
         saveCards();
         popup.classList.add('hidden');
         resetPopup();
@@ -114,53 +114,50 @@ document.addEventListener('DOMContentLoaded', () => {
         currentColor = '#4a7eff';
     }
 
-// Karte erstellen
-function createCard(text, x, y, content, color, isNote) {
-    const card = document.createElement('div');
-    card.className = `card ${isNote ? 'note-card' : ''}`;
-    card.style.left = `${x}px`;
-    card.style.top = `${y}px`;
-    card.style.borderColor = isNote ? '#ffd43b' : color;
+    // Karte erstellen
+    function createCard(text, x, y, content, color, isNote) {
+        const card = document.createElement('div');
+        card.className = `card ${isNote ? 'note-card' : ''}`;
+        card.style.left = `${x}px`;
+        card.style.top = `${y}px`;
+        card.style.borderColor = isNote ? '#ffd43b' : color;
+        card.style.width = '280px';
+        card.style.height = '220px';
 
-    // Basis: Textarea
-    let inner = `<textarea placeholder="Notiz bearbeiten...">${text}</textarea><div class="like">♡</div>`;
+        let inner = `<textarea placeholder="Notiz bearbeiten...">${text}</textarea><div class="like">Like</div><div class="resize-handle">Handle</div>`;
 
-    // Inhalt hinzufügen
-    if (content.type === 'iframe' || content.type === 'image') {
-        inner = `<div class="content">
-            ${content.type === 'iframe' ? `<iframe src="${content.data}"></iframe>` : `<img src="${content.data}">`}
-        </div><div class="like">♡</div>`;
+        if (content.type === 'iframe' || content.type === 'image') {
+            inner = `<div class="content">
+                ${content.type === 'iframe' ? `<iframe src="${content.data}"></iframe>` : `<img src="${content.data}">`}
+            </div><div class="like">Like</div><div class="resize-handle">Handle</div>`;
+        }
+
+        card.innerHTML = inner;
+
+        card.addEventListener('dblclick', () => {
+            if (confirm('Karte löschen?')) { card.remove(); saveCards(); }
+        });
+
+        if (card.querySelector('textarea')) {
+            card.querySelector('textarea').addEventListener('input', saveCards);
+        }
+
+        card.querySelector('.like').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const like = e.target;
+            like.classList.toggle('liked');
+            like.textContent = like.classList.contains('liked') ? 'Liked' : 'Like';
+            saveCards();
+        });
+
+        return card;
     }
 
-    card.innerHTML = inner;
-
-    // Events
-    card.addEventListener('dblclick', () => {
-        if (confirm('Karte löschen?')) { card.remove(); saveCards(); }
-    });
-
-    if (card.querySelector('textarea')) {
-        card.querySelector('textarea').addEventListener('input', saveCards);
-    }
-
-    card.querySelector('.like').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const like = e.target;
-        like.classList.toggle('liked');
-        like.textContent = like.classList.contains('liked') ? '♥' : '♡';
-        saveCards();
-    });
-
-    return card;
-}
-
-    // Drag, Zoom, Export, Import, Save/Load → **unverändert von vorher**
-    // (Kopiere den Rest aus der letzten Version: makeDraggable, wheel, drop, export, import, saveCards, loadCards)
-
+    // Drag
     function makeDraggable(el) {
         let isDragging = false, offsetX, offsetY;
         el.addEventListener('mousedown', (e) => {
-            if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'IFRAME') return;
+            if (e.target.closest('.resize-handle') || e.target.tagName === 'TEXTAREA') return;
             isDragging = true;
             const rect = el.getBoundingClientRect();
             offsetX = e.clientX - rect.left;
@@ -181,14 +178,40 @@ function createCard(text, x, y, content, color, isNote) {
         });
     }
 
-    board.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        zoomLevel += e.deltaY > 0 ? -0.1 : 0.1;
-        zoomLevel = Math.max(0.5, Math.min(2, zoomLevel));
-        board.style.transform = `scale(${zoomLevel})`;
-        board.style.transformOrigin = 'center center';
-    });
+    // Resize
+    function makeResizable(el) {
+        const handle = el.querySelector('.resize-handle');
+        if (!handle) return;
 
+        let isResizing = false;
+        let startX, startY, startWidth, startHeight;
+
+        handle.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            startWidth = el.offsetWidth;
+            startHeight = el.offsetHeight;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const newWidth = startWidth + (e.clientX - startX);
+            const newHeight = startHeight + (e.clientY - startY);
+            el.style.width = `${Math.max(200, newWidth)}px`;
+            el.style.height = `${Math.max(150, newHeight)}px`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                saveCards();
+            }
+        });
+    }
+
+    // Drag & Drop auf Board
     board.addEventListener('dragover', e => e.preventDefault());
     board.addEventListener('drop', (e) => {
         e.preventDefault();
@@ -201,12 +224,14 @@ function createCard(text, x, y, content, color, isNote) {
                 const card = createCard('', e.clientX - 140, e.clientY - 100, { type: 'image', data: ev.target.result }, currentColor, false);
                 board.appendChild(card);
                 makeDraggable(card);
+                makeResizable(card);
                 saveCards();
             };
             reader.readAsDataURL(file);
         }
     });
 
+    // Export/Import
     exportBtn.addEventListener('click', () => {
         const data = localStorage.getItem('padletCards') || '[]';
         const blob = new Blob([data], { type: 'application/json' });
@@ -228,6 +253,7 @@ function createCard(text, x, y, content, color, isNote) {
         reader.readAsText(file);
     });
 
+    // Speichern/Laden
     function saveCards() {
         const cards = [];
         document.querySelectorAll('.card').forEach(card => {
@@ -237,9 +263,11 @@ function createCard(text, x, y, content, color, isNote) {
             const img = card.querySelector('img');
             const isNote = card.classList.contains('note-card');
             cards.push({
-                text: textarea.value,
+                text: textarea ? textarea.value : '',
                 x: parseInt(card.style.left) || 0,
                 y: parseInt(card.style.top) || 0,
+                width: card.style.width,
+                height: card.style.height,
                 color: card.style.borderColor,
                 liked: like.classList.contains('liked'),
                 isNote: isNote,
@@ -256,12 +284,15 @@ function createCard(text, x, y, content, color, isNote) {
         if (!saved) return;
         JSON.parse(saved).forEach(data => {
             const card = createCard(data.text, data.x, data.y, data.content, data.color, data.isNote);
+            card.style.width = data.width;
+            card.style.height = data.height;
             board.appendChild(card);
             makeDraggable(card);
+            makeResizable(card);
             if (data.liked) {
                 const like = card.querySelector('.like');
                 like.classList.add('liked');
-                like.textContent = '♥';
+                like.textContent = 'Liked';
             }
         });
     }
