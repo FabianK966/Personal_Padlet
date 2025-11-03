@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentColor = '#4a7eff';
     let isNoteCard = false;
 
-    // Farbe
+    // Farbe wählen
     colorBtns.forEach(btn => {
         btn.style.background = btn.dataset.color;
         btn.addEventListener('click', () => {
@@ -28,14 +28,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     colorBtns[0].classList.add('active');
 
-    // Popup
+    // Popup öffnen/schließen
     addBtn.addEventListener('click', () => {
         popup.classList.remove('hidden');
         popupText.focus();
     });
     closePopup.addEventListener('click', () => popup.classList.add('hidden'));
 
-    // Toolbar
+    // Toolbar Tools
     toolbarBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const tool = btn.dataset.tool;
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Link
+    // Link Prompt
     function openLinkPrompt(url = prompt('Link einfügen:')) {
         if (!url) return;
         let embedSrc = url;
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         preview.innerHTML = `<iframe src="${embedSrc}" style="width:100%;height:200px;border:none;"></iframe>`;
     }
 
-    // Bild
+    // Bild Upload
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(() => alert('Kamera nicht erlaubt'));
     }
 
-    // Absenden
+    // Karte hinzufügen
     addToBoard.addEventListener('click', () => {
         const x = Math.random() * (window.innerWidth - 300) + 50;
         const y = Math.random() * (window.innerHeight - 200) + 50;
@@ -124,12 +124,12 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.width = '280px';
         card.style.height = '220px';
 
-        let inner = `<textarea placeholder="Notiz bearbeiten...">${text}</textarea><div class="like">Like</div><div class="resize-handle">Handle</div>`;
+        let inner = `<div class="drag-bar"></div><textarea placeholder="Notiz bearbeiten...">${text}</textarea><div class="like">♡</div><div class="resize-handle">☰</div>`;
 
         if (content.type === 'iframe' || content.type === 'image') {
-            inner = `<div class="content">
+            inner = `<div class="drag-bar"></div><div class="content">
                 ${content.type === 'iframe' ? `<iframe src="${content.data}"></iframe>` : `<img src="${content.data}">`}
-            </div><div class="like">Like</div><div class="resize-handle">Handle</div>`;
+            </div><div class="like">♡</div><div class="resize-handle">☰</div>`;
         }
 
         card.innerHTML = inner;
@@ -146,37 +146,56 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             const like = e.target;
             like.classList.toggle('liked');
-            like.textContent = like.classList.contains('liked') ? 'Liked' : 'Like';
+            like.textContent = like.classList.contains('liked') ? '♥' : '♡';
             saveCards();
         });
 
         return card;
     }
 
-    // Drag
-    function makeDraggable(el) {
-        let isDragging = false, offsetX, offsetY;
-        el.addEventListener('mousedown', (e) => {
-            if (e.target.closest('.resize-handle') || e.target.tagName === 'TEXTAREA') return;
-            isDragging = true;
-            const rect = el.getBoundingClientRect();
-            offsetX = e.clientX - rect.left;
-            offsetY = e.clientY - rect.top;
-            el.style.zIndex = 1000;
-        });
-        document.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
-            el.style.left = `${e.clientX - offsetX}px`;
-            el.style.top = `${e.clientY - offsetY}px`;
-        });
-        document.addEventListener('mouseup', () => {
-            if (isDragging) {
-                isDragging = false;
-                el.style.zIndex = 10;
-                saveCards();
-            }
-        });
-    }
+// Drag – AUTOMATISCH stoppt beim Loslassen!
+function makeDraggable(el) {
+    const dragBar = el.querySelector('.drag-bar');
+    if (!dragBar) return;
+
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    // Start: Maus gedrückt halten auf Drag-Bar
+    dragBar.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        isDragging = true;
+        dragBar.style.cursor = 'grabbing';
+        el.style.zIndex = 1000;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+    });
+
+    // Bewegen
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        el.style.left = `${e.clientX - offsetX}px`;
+        el.style.top = `${e.clientY - offsetY}px`;
+    });
+
+    // Stop: Maus loslassen (ÜBERALL!)
+    document.addEventListener('mouseup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        dragBar.style.cursor = 'grab';
+        el.style.zIndex = 10;
+        saveCards(); // Position speichern
+    });
+
+    // Verhindere Drag in Textarea/Bild
+    el.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'IFRAME' || e.target.tagName === 'IMG') {
+            e.stopPropagation();
+        }
+    });
+}
+ 
 
     // Resize
     function makeResizable(el) {
@@ -292,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.liked) {
                 const like = card.querySelector('.like');
                 like.classList.add('liked');
-                like.textContent = 'Liked';
+                like.textContent = '♥';
             }
         });
     }
