@@ -14,14 +14,14 @@ body {
 .board {
     width: 100vw;
     height: 100vh;
-    background-image: url('https://www.shutterstock.com/shutterstock/photos/1347572630/display_1500/stock-photo-creative-forex-chart-wallpaper-with-candlestick-trade-and-broker-concept-d-rendering-1347572630.jpg');
+    background-image: url("/Candlestick.png");
     background-size: cover;
     background-position: center;
     position: relative;
-    overflow: auto;
+    overflow: hidden;
+    transition: transform 0.2s ease;
 }
 
-/* Optional: dunkler Overlay für bessere Lesbarkeit */
 .board::before {
     content: '';
     position: absolute;
@@ -31,17 +31,17 @@ body {
     z-index: 1;
 }
 
-/* Karten-Stil */
+/* Karten */
 .card {
     position: absolute;
-    width: 240px;
-    min-height: 140px;
-    background: rgba(30, 35, 50, 0.85);
+    width: 280px;
+    min-height: 160px;
+    background: rgba(30, 35, 50, 0.9);
     border-radius: 16px;
     padding: 16px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    border: 2px solid #4a7eff;
     cursor: move;
     transition: all 0.2s ease;
     z-index: 10;
@@ -51,19 +51,16 @@ body {
 .card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-    border-color: rgba(100, 150, 255, 0.5);
 }
 
 .card textarea {
     width: 100%;
-    height: 100%;
-    min-height: 80px;
+    min-height: 60px;
     background: transparent;
     border: none;
     outline: none;
     color: white;
     font-size: 14px;
-    font-family: inherit;
     resize: none;
     padding: 4px 0;
 }
@@ -72,7 +69,6 @@ body {
     color: rgba(255, 255, 255, 0.6);
 }
 
-/* Herz-Icon (Like) */
 .card .like {
     position: absolute;
     bottom: 10px;
@@ -80,17 +76,10 @@ body {
     font-size: 18px;
     cursor: pointer;
     opacity: 0.7;
-    transition: 0.2s;
 }
 
-.card .like:hover {
-    opacity: 1;
-    transform: scale(1.2);
-}
-
-.card .like.liked {
-    color: #ff6b6b;
-}
+.card .like:hover { opacity: 1; }
+.card .like.liked { color: #ff6b6b; }
 
 /* Plus-Button */
 .add-btn {
@@ -102,16 +91,142 @@ body {
     background: #4a7eff;
     color: white;
     font-size: 28px;
-    font-weight: bold;
     border: none;
     border-radius: 50%;
     cursor: pointer;
     box-shadow: 0 8px 24px rgba(74, 126, 255, 0.4);
     z-index: 100;
-    transition: all 0.3s ease;
 }
 
 .add-btn:hover {
     transform: scale(1.1);
-    box-shadow: 0 12px 32px rgba(74, 126, 255, 0.5);
+}
+
+/* Export/Import */
+.export-btn, .import-btn {
+    position: fixed;
+    top: 20px;
+    padding: 12px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.export-btn { right: 20px; }
+.import-btn { right: 80px; }
+
+.export-btn:hover, .import-btn:hover {
+    background: rgba(255,255,255,0.4);
+    transform: scale(1.1);
+}
+
+/* Popup */
+.popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 500px;
+    background: rgba(30, 35, 50, 0.95);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+}
+
+.popup.hidden { display: none; }
+
+.popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+#close-popup {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    justify-content: center;
+}
+
+.toolbar button {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.toolbar button:hover {
+    background: rgba(100, 150, 255, 0.4);
+}
+
+#popup-text {
+    width: 100%;
+    min-height: 100px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 12px;
+    color: white;
+    resize: vertical;
+}
+
+#color-picker {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+}
+
+#color-picker button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+#color-picker button.active {
+    border: 2px solid white;
+}
+
+#preview {
+    margin: 16px 0;
+    max-height: 200px;
+    overflow: auto;
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 8px;
+}
+
+#add-to-board {
+    padding: 12px 24px;
+    background: #4a7eff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
 }
