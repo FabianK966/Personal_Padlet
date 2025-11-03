@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mein Ultimatives Padlet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="board" class="board"></div>
+
+    <!-- Export Button -->
+    <button id="export-btn" class="export-btn" title="Exportieren"><i class="fas fa-download"></i></button>
+    <button id="import-btn" class="import-btn" title="Importieren"><i class="fas fa-upload"></i></button>
+
+    <!-- Popup -->
+    <div id="create-popup" class="popup hidden">
+        <div class="popup-header">
+            <h3>Neue Karte</h3>
+            <button id="close-popup">×</button>
+        </div>
+        <div class="toolbar">
+            <button data-tool="upload" title="Bild">📎</button>
+            <button data-tool="link" title="Link">🔗</button>
+            <button data-tool="camera" title="Kamera">📷</button>
+            <button data-tool="draw" title="Zeichnen">✏️</button>
+            <button data-tool="more" title="Mehr">+12</button>
+        </div>
+        <textarea id="popup-text" placeholder="Schreibe etwas..."></textarea>
+        <div id="color-picker">
+            <label>Farbe:</label>
+            <button data-color="#4a7eff">Blau</button>
+            <button data-color="#ff6b6b">Rot</button>
+            <button data-color="#51cf66">Grün</button>
+            <button data-color="#ffd43b">Gelb</button>
+            <button data-color="#9775fa">Lila</button>
+        </div>
+        <div id="preview"></div>
+        <button id="add-to-board">Absenden</button>
+    </div>
+
+    <button id="add-card" class="add-btn">+</button>
+
+    <input type="file" id="file-input" style="display:none;" accept="image/*">
+    <input type="file" id="import-input" style="display:none;" accept=".json">
+
+    <script src="script.js"></script>
+</body>
+</html>
