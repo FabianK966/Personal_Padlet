@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mein Ultimatives Padlet</title>
+    <title>Mein Padlet mit Notiz-Karten</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -11,7 +11,6 @@
 <body>
     <div id="board" class="board"></div>
 
-    <!-- Export/Import Buttons -->
     <button id="export-btn" class="export-btn" title="Exportieren"><i class="fas fa-download"></i></button>
     <button id="import-btn" class="import-btn" title="Importieren"><i class="fas fa-upload"></i></button>
 
@@ -22,13 +21,13 @@
             <button id="close-popup">×</button>
         </div>
         <div class="toolbar">
-            <button data-tool="upload" title="Bild hochladen">📎</button>
-            <button data-tool="link" title="Link einfügen">🔗</button>
+            <button data-tool="note" title="Notiz">📝</button>
+            <button data-tool="upload" title="Bild">📎</button>
+            <button data-tool="link" title="Link">🔗</button>
             <button data-tool="camera" title="Kamera">📷</button>
-            <button data-tool="draw" title="Zeichnen">✏️</button>
             <button data-tool="more" title="Mehr">+12</button>
         </div>
-        <textarea id="popup-text" placeholder="Schreibe etwas Fantastisches..."></textarea>
+        <textarea id="popup-text" placeholder="Schreibe deine Notiz..."></textarea>
         <div id="color-picker">
             <label>Farbe:</label>
             <button data-color="#4a7eff">Blau</button>
